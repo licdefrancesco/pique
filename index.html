@@ -98,7 +98,7 @@ html.noche::after{content:'';position:fixed;inset:0;background:rgba(255,130,40,.
 .swatch{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;flex:none}.swatch.on{border-color:var(--txt)}
 .themeP{flex:1;min-width:70px;border-radius:12px;padding:8px;border:2px solid var(--line);cursor:pointer;text-align:center;font-size:12px}.themeP.on{border-color:var(--acc)}
 </style></head><body><div id="root"></div>
-<script id="pqshim">/* Pique fuera de Claude: login, base de datos y videos con Supabase (sin librerías). */
+<script>window.__PQV='a560419397';</script><script id="pqshim">/* Pique fuera de Claude: login, base de datos y videos con Supabase (sin librerías). */
 (function(){
 var URL0='https://dppdnxtldxsnkqsgrrqc.supabase.co',KEY='sb_publishable_Gk39M8VpLNZj2Sxs_SQmRw_BlD3NbvD',SK='pique_auth_v1',BUCKET='videos';
 var sess=null;try{sess=JSON.parse(localStorage.getItem(SK)||'null');}catch(e){}
@@ -184,6 +184,15 @@ function start(){var hs=location.hash||'';if(/access_token=/.test(hs)){var q={};
     history.replaceState(null,'',location.pathname);saveSess({access_token:q.access_token,refresh_token:q.refresh_token,expires_at:+q.expires_at||Math.floor(Date.now()/1000)+(+q.expires_in||3600),user:{id:JSON.parse(atob(q.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}});
     if(q.type==='recovery'){mode='rec';showLogin();return;}}
   if(sess&&sess.user&&sess.user.id){token().then(function(){readyRes();},function(){if(!sess)return;readyRes();});}else showLogin();}
+
+/* ---------- actualización automática ---------- */
+(function(){var busy=false;function check(manual){if(busy)return;busy=true;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){busy=false;var m=t.match(/window\.__PQV='([^']+)'/);
+  if(m&&m[1]!==window.__PQV){try{sessionStorage.setItem('pq_upd','1');}catch(e){}location.reload();}else if(manual){alertBox('Ya tenés la última versión ✅');}},function(){busy=false;if(manual)alertBox('Sin conexión: probá más tarde');});}
+  function alertBox(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14201b;color:#eaf3ee;padding:10px 16px;border-radius:12px;z-index:600;font:14px system-ui';document.body.appendChild(d);setTimeout(function(){d.remove();},2500);}
+  window.__pique_update=function(){check(true);};
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(false);});
+  setTimeout(function(){check(false);},2500);
+  try{if(sessionStorage.getItem('pq_upd')){sessionStorage.removeItem('pq_upd');setTimeout(function(){alertBox('Pique se actualizó ✅');},1200);}}catch(e){}})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -706,7 +715,7 @@ function profileCardHTML(uid,mine){var p=PROFILES[uid]||{},st=p.stats||{};var ch
     (p.disponibilidad?'<div class="tiny">🗓 '+esc(p.disponibilidad)+'</div>':'')+(p.contacto?'<div class="tiny">📱 '+esc(p.contacto)+'</div>':'')+
     '<div class="grid3" style="margin-top:12px"><div class="tile"><b>'+(st.sesiones||0)+'</b><span>Sesiones</span></div><div class="tile"><b>'+(st.vmax?st.vmax:'–')+'</b><span>Vel. máx km/h</span></div><div class="tile"><b>'+(st.pctIn!=null?st.pctIn+'%':'–')+'</b><span>Golpes adentro</span></div></div>'+
     (mine?'<button class="btn" data-act="profedit">✏️ Editar perfil</button>':'')+'</div>';}
-function perfilTabHTML(){return perfilCoreHTML()+appearanceHTML()+(window.__pique_logout?'<button class="btn" data-act="logout">🚪 Cerrar sesión</button>':'');}
+function perfilTabHTML(){return perfilCoreHTML()+appearanceHTML()+(window.__pique_update?'<button class="btn" data-act="pqupd">🔄 Buscar actualización</button><div class="tiny" style="text-align:center">Versión '+esc(window.__PQV||'')+'</div>':'')+(window.__pique_logout?'<button class="btn" data-act="logout">🚪 Cerrar sesión</button>':'');}
 function perfilCoreHTML(){if(CLOUD!=='on')return cloudNote();if(!PROFILES[UID])return '<div class="card pcard">'+avatar(UID,84)+'<div class="pname">Creá tu perfil de jugador</div><div class="tiny">Con foto, categoría y ubicación, para que tus amigos te encuentren y armen partidos con vos.</div><button class="btn primary big" data-act="profedit">Crear mi perfil</button></div>';
   return profileCardHTML(UID,true);}
 function selHTML(field,opts,val){return '<select data-pf="'+field+'"><option value="">—</option>'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>';}
@@ -2001,6 +2010,7 @@ document.addEventListener('click',function(e){var qg=e.target.closest&&e.target.
   case 'fcitaok':var fco=friends()[+el.getAttribute('data-i')],cc=fco&&fco.citas&&fco.citas[+el.getAttribute('data-k')];if(cc){cc.hecho=true;saveSettings();sheet(rkFormHTML({mode:cc.tipo==='dobles'?'dobles':'singles',b1:fco.nombre,date:cc.fecha}));}break;
   case 'frk':var frf=friends()[+el.getAttribute('data-i')];if(frf)sheet(rkFormHTML({b1:frf.nombre}));break;
   case 'fdelask':sheet('<h3>¿Borrar a '+esc((friends()[+el.getAttribute('data-i')]||{}).nombre||'')+'?</h3><div class="tiny">Sus partidos guardados no se borran.</div><div class="row" style="margin-top:14px"><button class="btn" data-act="close">Cancelar</button><button class="btn danger" data-act="fdel" data-i="'+el.getAttribute('data-i')+'">Borrar</button></div>');break;
+  case 'pqupd':window.__pique_update&&window.__pique_update();break;
   case 'logout':window.__pique_logout&&window.__pique_logout();break;
   case 'fvcf':saveContact(friends()[+el.getAttribute('data-i')]||{});break;
   case 'pvcf':var pv=PROFILES[el.getAttribute('data-u')]||{};saveContact({nombre:pv.nombre,tel:pv.contacto});break;
